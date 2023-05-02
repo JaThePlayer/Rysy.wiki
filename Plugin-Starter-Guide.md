@@ -52,7 +52,7 @@ If you want better IDE support though, you can create a `.csproj` file. Here is 
 
 Note that even if you build the mod yourself, Rysy will compile it on its own anyway - this is for a few reasons, most notably - Rysy might switch from MonoGame to FNA later, and your mods would break if that happened.
 
-Rysy also implicitly adds a bunch of **global usings** to the compilation. For the full list, check [here](https://github.com/JaThePlayer/Rysy/blob/master/Rysy/Helpers/CodeCompilationHelper.cs#L15). If you're using a `.csproj`, your IDE won't know about these, so you should also add a `GlobalUsings.cs` file that is a copy of [this file](https://github.com/JaThePlayer/Rysy/blob/master/Rysy/Helpers/CodeCompilationHelper.cs#L15). When your mod has a `GlobalUsings.cs` file, Rysy won't implicitly add the global usings to avoid compilation errors.
+If you **don't** have a .csproj file, Rysy also implicitly adds a bunch of **global usings** to the compilation. For the full list, check [here](https://github.com/JaThePlayer/Rysy/blob/master/Rysy/Helpers/CodeCompilationHelper.cs#L15). If you're using a `.csproj`, you can add these by adding the file global usings file yourself.
 
 ### Sample C# Entity
 ```cs
