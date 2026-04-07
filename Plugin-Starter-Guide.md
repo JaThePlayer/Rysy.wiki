@@ -26,33 +26,63 @@ This way, Rysy can still load your plugin, just without all the features.
 NOTE: It's heavily recommended to write Lönn plugins whenever possible for better portability.
 
 ### C# Plugin Setup
-To start, create a `Rysy/` folder in your mod's root (In the same place as Lönn's `Loenn/` folder).
-Now, you can simply start adding `.cs` files here to create your plugin - Rysy will compile them for you, printing any compilation errors in the console.
+To start, go to your mod's root (In the same place as the everest.yaml file).
 
-If you want better IDE support though, you can create a `.csproj` file. Here is the simplest file that will work: (replace `PATH_TO_RYSY.dll_HERE` of course)
+Make sure you have the .NET 10 SDK.
+
+Then, create the project by creating a new classlib project, then rename the created directory to `Rysy` so that it can be detected: 
+```bash
+dotnet new classlib -n YourModName.Rysy
+mv YourModName.Rysy Rysy
+cd Rysy
+```
+Then, change the csproj like this:
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <TargetFramework>net7.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="Rysy">
-      <HintPath>PATH_TO_RYSY.dll_HERE</HintPath>
-      <Private>False</Private>
-    </Reference>
+    <PackageReference Include="Rysy" Private="false" Version="0.0.12" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" />
-  </ItemGroup>
+  <Target Name="CopyFiles" AfterTargets="Build"
+          Inputs="$(OutputPath)\$(AssemblyName).dll;$(OutputPath)\$(AssemblyName).pdb"
+          Outputs="bin\$(AssemblyName).dll;bin\$(AssemblyName).pdb">
+    <Copy SourceFiles="$(OutputPath)\$(AssemblyName).dll" DestinationFolder="bin"/>
+    <Copy SourceFiles="$(OutputPath)\$(AssemblyName).pdb" DestinationFolder="bin"/>
+  </Target>
+  
 </Project>
 ```
 
-Note that even if you build the mod yourself, Rysy will compile it on its own anyway - this is for a few reasons, most notably - Rysy might switch from MonoGame to FNA later, and your mods would break if that happened.
+The `Rysy` nuget package will also pull in all dependencies needed to write Rysy plugins.
 
-If you **don't** have a .csproj file, Rysy also implicitly adds a bunch of **global usings** to the compilation. For the full list, check [here](https://github.com/JaThePlayer/Rysy/blob/master/Rysy/Helpers/CodeCompilationHelper.cs#L15). If you're using a `.csproj`, you can add these by adding the file global usings file yourself.
+### ModModule
+
+Akin to `EverestModule` in Everest, `ModModule` is used in Rysy as the entrypoint of your mod.
+```cs
+using Rysy;
+using Rysy.Mods;
+
+namespace YourMod.Rysy;
+
+public sealed class YourModModule : ModModule
+{
+    public override void Load()
+    {
+        base.Load();
+        // Called when your mod is loaded.
+        // Use ComponentRegistry to register additional components which will have the same lifetime as your mod.
+    }
+}
+```
+
+Now simply compile your mod like usual and Rysy will load it next time its loaded, and will hot-reload if the dll changes at runtime.
 
 ### Sample C# Entity
 ```cs
